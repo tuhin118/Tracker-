@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# Author: Lokesh Kumar
-# Version: 2.0.0 - THE TRACKER Premium Edition
-# Date : 08/09/2026
+# Tool Name: THE TRACKER
+# Version: 2.0.0 Premium Edition
 
 import sys, os, time, subprocess, shutil, socket, json, threading
 import http.server, socketserver, urllib.request, urllib.error
 import re, base64, random
+import importlib.util  # <- এই লাইনটি ঠিক করা হয়েছে
 from datetime import datetime, date
 
 class UpdateManager:
@@ -27,7 +27,8 @@ class InstallManager:
     @staticmethod
     def check():
         required = ['requests','shodan','folium','user_agents','phonenumbers']
-        missing = [r for r in required if not __import__('importlib').util.find_spec(r)]
+        # নিচের লাইনটি ফিক্স করা হয়েছে
+        missing = [r for r in required if not importlib.util.find_spec(r)]
         if missing:
             print(f"[*] Installing: {', '.join(missing)}...")
             subprocess.check_call([sys.executable,"-m","pip","install"]+missing)
@@ -163,7 +164,7 @@ class Utils:
         ]
         for ln in lines: print(ln); time.sleep(0.1)
         print(f"{Colors.MAGENTA}{Colors.BOLD} ═══════════════════════════════════════════════════{Colors.RESET}")
-        print(f"{Colors.YELLOW}  ⚡ LOKESH-KUMAR {Colors.GREY}│{Colors.YELLOW} REDIRECT {Colors.GREY}│{Colors.YELLOW} STEALTH {Colors.GREY}│{Colors.YELLOW} OSINT ⚡{Colors.RESET}")
+        print(f"{Colors.YELLOW}  ⚡ THE TRACKER {Colors.GREY}│{Colors.YELLOW} REDIRECT {Colors.GREY}│{Colors.YELLOW} STEALTH {Colors.GREY}│{Colors.YELLOW} OSINT ⚡{Colors.RESET}")
         print(f"{Colors.MAGENTA}{Colors.BOLD} ═══════════════════════════════════════════════════{Colors.RESET}")
         print(f"{Colors.GREY}                  v2.0.0 Premium Edition{Colors.RESET}\n")
 
