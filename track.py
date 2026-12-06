@@ -644,7 +644,7 @@ def main():
         print(f"{Fore.RED}0.{Fore.WHITE} ❌ EXIT TOOL")
         print("="*55)
         
-        choice = console.input(f"\n{Fore.YELLOW}root@tuhin118:~# {Style.RESET_ALL}")
+        choice = console.input("\n[bold yellow]root@tuhin118:~# [/]")
         
         if choice == '1':
             advanced_ip_tracker()
