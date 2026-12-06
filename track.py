@@ -79,7 +79,7 @@ def show_intro():
 def check_for_updates():
     print(Fore.YELLOW + "[*] Checking for updates on GitHub...")
     local_ver_file = ".tracker_version"
-    current_version = "1.0"
+    current_version = "1.2"
     if os.path.exists(local_ver_file):
         with open(local_ver_file, "r") as f: current_version = f.read().strip()
 
