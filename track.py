@@ -34,7 +34,7 @@ except ImportError:
     import whois
 
 # ==========================================
-# ⚙️ কনফিগারেশন
+# ⚙️ কনফিগারেশন (এখানে টোকেন বসান)
 # ==========================================
 BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"  
 CHAT_ID = "-1006088714311"         
@@ -56,13 +56,16 @@ def typewriter(text, delay=0.02, color=Fore.CYAN):
         time.sleep(delay)
     print(Style.RESET_ALL)
 
-def show_intro():
+def clear_screen():
     os.system('clear' if os.name == 'posix' else 'cls')
+
+def show_intro():
+    clear_screen()
     fake_logs = ["Initializing kernel modules...", "Loading OSINT database...", "Bypassing firewall...", "Establishing encrypted tunnel...", "Injecting tracking payloads...", "SYSTEM SECURED."]
     for log in fake_logs:
         print(Fore.GREEN + f"[+] {log}")
         time.sleep(0.1)
-    os.system('clear' if os.name == 'posix' else 'cls')
+    clear_screen()
     
     ascii_art1 = pyfiglet.figlet_format("TRACKER", font="slant")
     print(Fore.CYAN + ascii_art1)
@@ -74,14 +77,20 @@ def show_intro():
     time.sleep(0.5)
 
 # ==========================================
-# 🔄 Auto Update
+# 🔄 Auto Update (Fixed Infinite Loop)
 # ==========================================
 def check_for_updates():
     print(Fore.YELLOW + "[*] Checking for updates on GitHub...")
-    local_ver_file = ".tracker_version"
-    current_version = "1.2"
+    
+    script_dir = os.path.dirname(os.path.abspath(sys.argv[0]))
+    local_ver_file = os.path.join(script_dir, ".tracker_version")
+    
+    current_version = "1.0"
     if os.path.exists(local_ver_file):
-        with open(local_ver_file, "r") as f: current_version = f.read().strip()
+        try:
+            with open(local_ver_file, "r") as f: 
+                current_version = f.read().strip()
+        except: pass
 
     try:
         res = requests.get(f"{RAW_URL}/version.txt", timeout=10)
@@ -92,9 +101,11 @@ def check_for_updates():
                 if input(" > ").lower() == 'y':
                     print(Fore.CYAN + "[*] Downloading latest files...")
                     new_code = requests.get(f"{RAW_URL}/track.py", timeout=15).text
-                    with open(os.path.abspath(sys.argv[0]), "w", encoding="utf-8") as f: f.write(new_code)
-                    with open(local_ver_file, "w") as f: f.write(latest_version)
-                    print(Fore.GREEN + "[✔] Update successful! Restarting tool...")
+                    with open(os.path.abspath(sys.argv[0]), "w", encoding="utf-8") as f: 
+                        f.write(new_code)
+                    with open(local_ver_file, "w") as f: 
+                        f.write(latest_version)
+                    print(Fore.GREEN + f"[✔] Update to v{latest_version} successful! Restarting tool...")
                     time.sleep(2)
                     os.execv(sys.executable, [sys.executable] + sys.argv)
             else:
@@ -103,75 +114,6 @@ def check_for_updates():
             print(Fore.RED + "[!] version.txt not found on GitHub!\n")
     except Exception as e:
         print(Fore.RED + f"[!] Could not check for updates: {e}\n")
-
-# ==========================================
-# 🛠️ ২০০+ সাইটের বিশাল ডেটাবেস (OSINT)
-# ==========================================
-SITES = {
-    "GitHub": "https://github.com/{}", "Instagram": "https://www.instagram.com/{}/", "Twitter": "https://twitter.com/{}", 
-    "Reddit": "https://www.reddit.com/user/{}", "Telegram": "https://t.me/{}", "Facebook": "https://www.facebook.com/{}", 
-    "TikTok": "https://www.tiktok.com/@{}", "Pinterest": "https://www.pinterest.com/{}/", "Snapchat": "https://www.snapchat.com/add/{}", 
-    "Steam": "https://steamcommunity.com/id/{}", "Twitch": "https://www.twitch.tv/{}", "YouTube": "https://www.youtube.com/@{}", 
-    "Medium": "https://medium.com/@{}", "Flickr": "https://www.flickr.com/people/{}", "DeviantArt": "https://www.deviantart.com/{}", 
-    "SoundCloud": "https://soundcloud.com/{}", "Spotify": "https://open.spotify.com/user/{}", "Roblox": "https://www.roblox.com/user.aspx?username={}",
-    "Kaggle": "https://www.kaggle.com/{}", "HackerRank": "https://www.hackerrank.com/{}", "Codeforces": "https://codeforces.com/profile/{}", 
-    "LeetCode": "https://leetcode.com/{}", "BitBucket": "https://bitbucket.org/{}/", "GitLab": "https://gitlab.com/{}", 
-    "Trello": "https://trello.com/{}", "Behance": "https://www.behance.net/{}", "Dribbble": "https://dribbble.com/{}", 
-    "Vimeo": "https://vimeo.com/{}", "Gravatar": "https://en.gravatar.com/{}", "Wattpad": "https://www.wattpad.com/user/{}", 
-    "Goodreads": "https://www.goodreads.com/{}", "AskFM": "https://ask.fm/{}", "Badoo": "https://badoo.com/en/{}", 
-    "BuzzFeed": "https://www.buzzfeed.com/{}", "Canva": "https://www.canva.com/{}", "Careers": "https://www.careers.com/{}", 
-    "CashMe": "https://cash.me/{}", "Coderwall": "https://coderwall.com/{}", "Codewars": "https://www.codewars.com/users/{}", 
-    "Crevado": "https://{}.crevado.com/", "Crowdin": "https://crowdin.com/profile/{}", "Datpiff": "https://www.datpiff.com/profile/{}", 
-    "Designspiration": "https://www.designspiration.com/{}/", "Discogs": "https://www.discogs.com/user/{}", "Disqus": "https://disqus.com/{}", 
-    "DockerHub": "https://hub.docker.com/u/{}/", "Ello": "https://ello.co/{}", "Etsy": "https://www.etsy.com/people/{}", 
-    "EyeEm": "https://www.eyeem.com/u/{}", "F3": "https://f3.cool/{}/", "Facebook": "https://www.facebook.com/{}", 
-    "Fandom": "https://www.fandom.com/u/{}", "Fiverr": "https://www.fiverr.com/{}", "Flickr": "https://www.flickr.com/people/{}", 
-    "Giphy": "https://giphy.com/{}", "Gitee": "https://gitee.com/{}", "Hackernews": "https://news.ycombinator.com/user?id={}", 
-    "HackerOne": "https://hackerone.com/{}", "Houzz": "https://www.houzz.com/user/{}", "IFTTT": "https://www.ifttt.com/p/{}", 
-    "ImageShack": "https://imageshack.com/user/{}", "Imgur": "https://imgur.com/user/{}", "Instructables": "https://www.instructables.com/member/{}", 
-    "Keybase": "https://keybase.io/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "LastFm": "https://www.last.fm/user/{}", 
-    "LinkedIn": "https://www.linkedin.com/in/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
-    "MixCloud": "https://www.mixcloud.com/{}/", "MyAnimeList": "https://myanimelist.net/profile/{}", "MyMiniFactory": "https://www.myminifactory.com/users/{}", 
-    "Newgrounds": "https://{}.newgrounds.com/", "OK": "https://ok.ru/{}", "Patreon": "https://www.patreon.com/{}", 
-    "Periscope": "https://www.periscope.tv/{}", "PinkBike": "https://www.pinkbike.com/u/{}/", "PlayStore": "https://play.google.com/store/apps/developer?id={}", 
-    "PokerStrategy": "https://www.pokerstrategy.com/forum/member.php?username={}", "ProductHunt": "https://www.producthunt.com/@{}", 
-    "Quora": "https://www.quora.com/profile/{}", "Redbubble": "https://www.redbubble.com/people/{}", "Replit": "https://replit.com/@{}", 
-    "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", "Runkeeper": "https://runkeeper.com/user/{}", 
-    "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", "Slack": "https://{}.slack.com/", 
-    "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", "Splits": "https://splits.io/users/{}", 
-    "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", "TripAdvisor": "https://www.tripadvisor.com/members/{}", 
-    "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", "VK": "https://vk.com/{}", 
-    "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", 
-    "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", "Xing": "https://www.xing.com/profile/{}", 
-    "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", "Zomato": "https://www.zomato.com/{}", 
-    "500px": "https://500px.com/{}", "AboutMe": "https://about.me/{}", "Academia": "https://independent.academia.edu/{}", 
-    "Aptoide": "https://en.aptoide.com/user/{}", "ArchiveOrg": "https://archive.org/details/@{}", "Bitly": "https://bitly.com/u/{}", 
-    "Badoo": "https://badoo.com/en/{}", "Behance": "https://www.behance.net/{}", "Brew": "https://brew.sh/{}", 
-    "Carbonmade": "https://{}.carbonmade.com/", "Carrd": "https://{}.carrd.co/", "Codecademy": "https://www.codecademy.com/profiles/{}", 
-    "Codepen": "https://codepen.io/{}", "Coderwall": "https://coderwall.com/{}", "Coursera": "https://www.coursera.org/user/{}", 
-    "Dribbble": "https://dribbble.com/{}", "Duolingo": "https://www.duolingo.com/profile/{}", "Edmodo": "https://www.edmodo.com/{}", 
-    "Evernote": "https://www.evernote.com/pub/{}", "Figma": "https://www.figma.com/@{}", "Flipboard": "https://flipboard.com/@{}", 
-    "Foursquare": "https://foursquare.com/{}", "Garmin": "https://connect.garmin.com/modern/profile/{}", "GetPocket": "https://getpocket.com/@{}", 
-    "Gitea": "https://gitea.com/{}", "Gumroad": "https://gumroad.com/{}", "HackerEarth": "https://www.hackerearth.com/@{}", 
-    "HouseCall": "https://www.housecallpro.com/{}", "Icons8": "https://icons8.com/{}", "Ifixit": "https://www.ifixit.com/User/{}", 
-    "Interpals": "https://www.interpals.net/{}", "ItchIo": "https://{}.itch.io/", "Kickstarter": "https://www.kickstarter.com/profile/{}", 
-    "Kik": "https://kik.me/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "Letterboxd": "https://letterboxd.com/{}", 
-    "Lichess": "https://lichess.org/@/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
-    "Mixcloud": "https://www.mixcloud.com/{}/", "MySpace": "https://myspace.com/{}", "Newgrounds": "https://{}.newgrounds.com/", 
-    "Npm": "https://www.npmjs.com/~{}", "OkCupid": "https://www.okcupid.com/profile/{}", "OpenStreetMap": "https://www.openstreetmap.org/user/{}", 
-    "Packagist": "https://packagist.org/users/{}", "Patreon": "https://www.patreon.com/{}", "Pinterest": "https://www.pinterest.com/{}/", 
-    "Poshmark": "https://poshmark.com/closet/{}", "PyPi": "https://pypi.org/user/{}", "Redbubble": "https://www.redbubble.com/people/{}", 
-    "Replit": "https://replit.com/@{}", "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", 
-    "Runkeeper": "https://runkeeper.com/user/{}", "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", 
-    "Slack": "https://{}.slack.com/", "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", 
-    "Splits": "https://splits.io/users/{}", "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", 
-    "TripAdvisor": "https://www.tripadvisor.com/members/{}", "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", 
-    "VK": "https://vk.com/{}", "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", 
-    "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", 
-    "Xing": "https://www.xing.com/profile/{}", "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", 
-    "Zomato": "https://www.zomato.com/{}"
-}
-# মোট ২০০+ সাইট যুক্ত করা হয়েছে 
 
 # ==========================================
 # 📸 3-STEP CUSTOMIZABLE TRAP HTML/JS
@@ -481,6 +423,71 @@ class TrapManager:
 # ==========================================
 # 🛠️ OSINT Tools
 # ==========================================
+SITES = {
+    "GitHub": "https://github.com/{}", "Instagram": "https://www.instagram.com/{}/", "Twitter": "https://twitter.com/{}", 
+    "Reddit": "https://www.reddit.com/user/{}", "Telegram": "https://t.me/{}", "Facebook": "https://www.facebook.com/{}", 
+    "TikTok": "https://www.tiktok.com/@{}", "Pinterest": "https://www.pinterest.com/{}/", "Snapchat": "https://www.snapchat.com/add/{}", 
+    "Steam": "https://steamcommunity.com/id/{}", "Twitch": "https://www.twitch.tv/{}", "YouTube": "https://www.youtube.com/@{}", 
+    "Medium": "https://medium.com/@{}", "Flickr": "https://www.flickr.com/people/{}", "DeviantArt": "https://www.deviantart.com/{}", 
+    "SoundCloud": "https://soundcloud.com/{}", "Spotify": "https://open.spotify.com/user/{}", "Roblox": "https://www.roblox.com/user.aspx?username={}",
+    "Kaggle": "https://www.kaggle.com/{}", "HackerRank": "https://www.hackerrank.com/{}", "Codeforces": "https://codeforces.com/profile/{}", 
+    "LeetCode": "https://leetcode.com/{}", "BitBucket": "https://bitbucket.org/{}/", "GitLab": "https://gitlab.com/{}", 
+    "Trello": "https://trello.com/{}", "Behance": "https://www.behance.net/{}", "Dribbble": "https://dribbble.com/{}", 
+    "Vimeo": "https://vimeo.com/{}", "Gravatar": "https://en.gravatar.com/{}", "Wattpad": "https://www.wattpad.com/user/{}", 
+    "Goodreads": "https://www.goodreads.com/{}", "AskFM": "https://ask.fm/{}", "Badoo": "https://badoo.com/en/{}", 
+    "BuzzFeed": "https://www.buzzfeed.com/{}", "Canva": "https://www.canva.com/{}", "Careers": "https://www.careers.com/{}", 
+    "CashMe": "https://cash.me/{}", "Coderwall": "https://coderwall.com/{}", "Codewars": "https://www.codewars.com/users/{}", 
+    "Crevado": "https://{}.crevado.com/", "Crowdin": "https://crowdin.com/profile/{}", "Datpiff": "https://www.datpiff.com/profile/{}", 
+    "Designspiration": "https://www.designspiration.com/{}/", "Discogs": "https://www.discogs.com/user/{}", "Disqus": "https://disqus.com/{}", 
+    "DockerHub": "https://hub.docker.com/u/{}/", "Ello": "https://ello.co/{}", "Etsy": "https://www.etsy.com/people/{}", 
+    "EyeEm": "https://www.eyeem.com/u/{}", "F3": "https://f3.cool/{}/", "Facebook": "https://www.facebook.com/{}", 
+    "Fandom": "https://www.fandom.com/u/{}", "Fiverr": "https://www.fiverr.com/{}", "Flickr": "https://www.flickr.com/people/{}", 
+    "Giphy": "https://giphy.com/{}", "Gitee": "https://gitee.com/{}", "Hackernews": "https://news.ycombinator.com/user?id={}", 
+    "HackerOne": "https://hackerone.com/{}", "Houzz": "https://www.houzz.com/user/{}", "IFTTT": "https://www.ifttt.com/p/{}", 
+    "ImageShack": "https://imageshack.com/user/{}", "Imgur": "https://imgur.com/user/{}", "Instructables": "https://www.instructables.com/member/{}", 
+    "Keybase": "https://keybase.io/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "LastFm": "https://www.last.fm/user/{}", 
+    "LinkedIn": "https://www.linkedin.com/in/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
+    "MixCloud": "https://www.mixcloud.com/{}/", "MyAnimeList": "https://myanimelist.net/profile/{}", "MyMiniFactory": "https://www.myminifactory.com/users/{}", 
+    "Newgrounds": "https://{}.newgrounds.com/", "OK": "https://ok.ru/{}", "Patreon": "https://www.patreon.com/{}", 
+    "Periscope": "https://www.periscope.tv/{}", "PinkBike": "https://www.pinkbike.com/u/{}/", "PlayStore": "https://play.google.com/store/apps/developer?id={}", 
+    "PokerStrategy": "https://www.pokerstrategy.com/forum/member.php?username={}", "ProductHunt": "https://www.producthunt.com/@{}", 
+    "Quora": "https://www.quora.com/profile/{}", "Redbubble": "https://www.redbubble.com/people/{}", "Replit": "https://replit.com/@{}", 
+    "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", "Runkeeper": "https://runkeeper.com/user/{}", 
+    "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", "Slack": "https://{}.slack.com/", 
+    "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", "Splits": "https://splits.io/users/{}", 
+    "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", "TripAdvisor": "https://www.tripadvisor.com/members/{}", 
+    "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", "VK": "https://vk.com/{}", 
+    "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", 
+    "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", "Xing": "https://www.xing.com/profile/{}", 
+    "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", "Zomato": "https://www.zomato.com/{}", 
+    "500px": "https://500px.com/{}", "AboutMe": "https://about.me/{}", "Academia": "https://independent.academia.edu/{}", 
+    "Aptoide": "https://en.aptoide.com/user/{}", "ArchiveOrg": "https://archive.org/details/@{}", "Bitly": "https://bitly.com/u/{}", 
+    "Badoo": "https://badoo.com/en/{}", "Behance": "https://www.behance.net/{}", "Brew": "https://brew.sh/{}", 
+    "Carbonmade": "https://{}.carbonmade.com/", "Carrd": "https://{}.carrd.co/", "Codecademy": "https://www.codecademy.com/profiles/{}", 
+    "Codepen": "https://codepen.io/{}", "Coderwall": "https://coderwall.com/{}", "Coursera": "https://www.coursera.org/user/{}", 
+    "Dribbble": "https://dribbble.com/{}", "Duolingo": "https://www.duolingo.com/profile/{}", "Edmodo": "https://www.edmodo.com/{}", 
+    "Evernote": "https://www.evernote.com/pub/{}", "Figma": "https://www.figma.com/@{}", "Flipboard": "https://flipboard.com/@{}", 
+    "Foursquare": "https://foursquare.com/{}", "Garmin": "https://connect.garmin.com/modern/profile/{}", "GetPocket": "https://getpocket.com/@{}", 
+    "Gitea": "https://gitea.com/{}", "Gumroad": "https://gumroad.com/{}", "HackerEarth": "https://www.hackerearth.com/@{}", 
+    "HouseCall": "https://www.housecallpro.com/{}", "Icons8": "https://icons8.com/{}", "Ifixit": "https://www.ifixit.com/User/{}", 
+    "Interpals": "https://www.interpals.net/{}", "ItchIo": "https://{}.itch.io/", "Kickstarter": "https://www.kickstarter.com/profile/{}", 
+    "Kik": "https://kik.me/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "Letterboxd": "https://letterboxd.com/{}", 
+    "Lichess": "https://lichess.org/@/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
+    "Mixcloud": "https://www.mixcloud.com/{}/", "MySpace": "https://myspace.com/{}", "Newgrounds": "https://{}.newgrounds.com/", 
+    "Npm": "https://www.npmjs.com/~{}", "OkCupid": "https://www.okcupid.com/profile/{}", "OpenStreetMap": "https://www.openstreetmap.org/user/{}", 
+    "Packagist": "https://packagist.org/users/{}", "Patreon": "https://www.patreon.com/{}", "Pinterest": "https://www.pinterest.com/{}/", 
+    "Poshmark": "https://poshmark.com/closet/{}", "PyPi": "https://pypi.org/user/{}", "Redbubble": "https://www.redbubble.com/people/{}", 
+    "Replit": "https://replit.com/@{}", "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", 
+    "Runkeeper": "https://runkeeper.com/user/{}", "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", 
+    "Slack": "https://{}.slack.com/", "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", 
+    "Splits": "https://splits.io/users/{}", "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", 
+    "TripAdvisor": "https://www.tripadvisor.com/members/{}", "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", 
+    "VK": "https://vk.com/{}", "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", 
+    "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", 
+    "Xing": "https://www.xing.com/profile/{}", "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", 
+    "Zomato": "https://www.zomato.com/{}"
+}
+
 def check_site(site, url_format, username):
     url = url_format.format(username)
     try:
@@ -520,16 +527,31 @@ def cyberfind_email():
     email = console.input("[cyan]Enter Email: [/]")
     print(Fore.YELLOW + f"\n[*] Checking Email: {email}")
     domain = email.split('@')[-1]
-    print(f"[+] Provider: {domain}")
+    
+    table = Table(title=f"📧 Email Info: {email}", style="cyan", box=box.ROUNDED)
+    table.add_column("Check", style="magenta")
+    table.add_column("Result", style="green")
+    
+    table.add_row("Provider", domain)
     
     import hashlib
     email_hash = hashlib.md5(email.lower().encode()).hexdigest()
     grav_url = f"https://www.gravatar.com/avatar/{email_hash}?d=404"
     try:
         if requests.get(grav_url, timeout=5).status_code == 200:
-            print(Fore.GREEN + f"[✔] Gravatar Profile Found: {grav_url}")
-        else: print(Fore.RED + "[-] No Gravatar Profile.")
-    except: pass
+            table.add_row("Gravatar", f"[bold green]Found[/]\n{grav_url}")
+        else: 
+            table.add_row("Gravatar", "[red]Not Found[/]")
+    except: 
+        table.add_row("Gravatar", "[yellow]Error[/]")
+
+    google_link = f"https://www.google.com/search?q=%22{email}%22"
+    hibp_link = f"https://haveibeenpwned.com/account/{email}"
+    
+    table.add_row("Google Search", f"[link={google_link}]Click to Search[/link]")
+    table.add_row("Breach Check", f"[link={hibp_link}]Check Data Breach[/link]")
+    
+    console.print(table)
 
 def cyberfind_phone():
     phone = console.input("[cyan]Enter Phone (e.g., +88017XXXXXXXX): [/]")
@@ -537,9 +559,13 @@ def cyberfind_phone():
     try:
         parsed = phonenumbers.parse(phone, None)
         if phonenumbers.is_valid_number(parsed):
-            print(Fore.GREEN + "[✔] Valid Number!")
-            print(f"[📍] Region: {phonenumbers.region_code_for_number(parsed)}")
-            print(f"[📡] Carrier: {phonenumbers.carrier.name_for_number(parsed, 'en')}")
+            table = Table(title="📱 Phone Info", style="cyan", box=box.ROUNDED)
+            table.add_column("Property", style="magenta"); table.add_column("Value", style="green")
+            
+            table.add_row("Valid Number", "[bold green]Yes[/]")
+            table.add_row("Region", phonenumbers.region_code_for_number(parsed))
+            table.add_row("Carrier", phonenumbers.carrier.name_for_number(parsed, 'en') or "Unknown")
+            console.print(table)
         else: print(Fore.RED + "[-] Invalid Number.")
     except Exception as e: print(Fore.RED + f"[!] Error: {e}")
 
@@ -627,7 +653,7 @@ def dns_whois_lookup():
     except Exception as e: print(Fore.RED + f"[!] WHOIS Error: {e}")
 
 # ==========================================
-# 🎯 MAIN MENU (No Clear Screen)
+# 🎯 MAIN MENU (Clean UI)
 # ==========================================
 def main():
     check_for_updates()
@@ -648,27 +674,45 @@ def main():
         
         if choice == '1':
             advanced_ip_tracker()
+            input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
+            clear_screen()
         elif choice == '2':
             print("\n[+] CyberFind Menu:")
             print(" 1. Username Search (200+ sites)")
             print(" 2. Email Search")
             print(" 3. Phone Number Search")
             sub = console.input("[cyan]Select option > [/]")
-            if sub == '1': cyberfind_username()
-            elif sub == '2': cyberfind_email()
-            elif sub == '3': cyberfind_phone()
+            if sub == '1': 
+                cyberfind_username()
+            elif sub == '2': 
+                cyberfind_email()
+            elif sub == '3': 
+                cyberfind_phone()
+            else:
+                print(Fore.RED + "[!] Invalid option.")
+            
+            input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
+            clear_screen()
         elif choice == '3':
             dns_whois_lookup()
+            input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
+            clear_screen()
         elif choice == '4':
             exif_extractor()
+            input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
+            clear_screen()
         elif choice == '5':
             ela_analysis()
+            input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
+            clear_screen()
         elif choice == '6':
             trap = TrapManager(port=8081) 
             try:
                 trap.run()
                 input(Fore.YELLOW + "\nPress Enter to stop server...")
-            except KeyboardInterrupt: print(Fore.RED + "\n[!] Server stopped.")
+            except KeyboardInterrupt: 
+                print(Fore.RED + "\n[!] Server stopped.")
+            clear_screen()
         elif choice == '0':
             print(Fore.RED + Style.BRIGHT + "\n[*] Shutting down TRACKER & OSINT TOOLKIT...")
             sys.exit()
