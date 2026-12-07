@@ -47,9 +47,9 @@ RAW_URL = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/{GITHU
 SELECTED_STEPS = [1, 2, 3] 
 
 # ==========================================
-# 🎬 UI & Animation
+# 🎬 Premium UI & Animations
 # ==========================================
-def typewriter(text, delay=0.02, color=Fore.CYAN):
+def typewriter(text, delay=0.03, color=Fore.CYAN):
     for char in text:
         sys.stdout.write(color + char)
         sys.stdout.flush()
@@ -61,35 +61,52 @@ def clear_screen():
 
 def show_intro():
     clear_screen()
-    fake_logs = ["Initializing kernel modules...", "Loading OSINT database...", "Bypassing firewall...", "Establishing encrypted tunnel...", "Injecting tracking payloads...", "SYSTEM SECURED."]
+    fake_logs = [
+        "[*] Initializing kernel modules...",
+        "[*] Loading OSINT database...",
+        "[*] Bypassing firewall protocols...",
+        "[*] Establishing encrypted tunnel...",
+        "[*] Injecting tracking payloads..."
+    ]
     for log in fake_logs:
-        print(Fore.GREEN + f"[+] {log}")
-        time.sleep(0.1)
+        typewriter(log, 0.02, Fore.GREEN)
+        time.sleep(0.2)
+    
+    time.sleep(0.5)
     clear_screen()
     
-    ascii_art1 = pyfiglet.figlet_format("TRACKER", font="slant")
+    # Hacker Style ASCII Art
+    ascii_art1 = pyfiglet.figlet_format("TRACKER", font="cyberlarge")
     print(Fore.CYAN + ascii_art1)
-    print(Fore.MAGENTA + "="*55)
-    print(Fore.MAGENTA + Style.BRIGHT + "          O S I N T   T O O L K I T          ")
-    print(Fore.MAGENTA + "="*55)
-    print(Fore.GREEN + Style.BRIGHT + "      SYSTEM READY - DEVELOPED BY TUHIN118")
-    print(Fore.GREEN + "="*55 + "\n")
+    
+    print(Fore.MAGENTA + "="*60)
+    print(Fore.MAGENTA + Style.BRIGHT + "                 O S I N T   T O O L K I T                 ")
+    print(Fore.MAGENTA + "="*60)
+    print(Fore.GREEN + Style.BRIGHT + "           SYSTEM READY - DEVELOPED BY TUHIN118")
+    print(Fore.GREEN + "="*60 + "\n")
     time.sleep(0.5)
 
+def loading_animation(text, duration=1.5):
+    with Progress(
+        SpinnerColumn(spinner_name="aesthetic", style="cyan"),
+        TextColumn("[progress.description]{task.description}"),
+        transient=True,
+    ) as progress:
+        task = progress.add_task(description=f"[bold magenta]{text}", total=None)
+        time.sleep(duration)
+
 # ==========================================
-# 🔄 Auto Update (Fixed Infinite Loop)
+# 🔄 Auto Update (No Version in Code)
 # ==========================================
 def check_for_updates():
     print(Fore.YELLOW + "[*] Checking for updates on GitHub...")
-    
     script_dir = os.path.dirname(os.path.abspath(sys.argv[0]))
     local_ver_file = os.path.join(script_dir, ".tracker_version")
     
     current_version = "1.0"
     if os.path.exists(local_ver_file):
         try:
-            with open(local_ver_file, "r") as f: 
-                current_version = f.read().strip()
+            with open(local_ver_file, "r") as f: current_version = f.read().strip()
         except: pass
 
     try:
@@ -101,10 +118,8 @@ def check_for_updates():
                 if input(" > ").lower() == 'y':
                     print(Fore.CYAN + "[*] Downloading latest files...")
                     new_code = requests.get(f"{RAW_URL}/track.py", timeout=15).text
-                    with open(os.path.abspath(sys.argv[0]), "w", encoding="utf-8") as f: 
-                        f.write(new_code)
-                    with open(local_ver_file, "w") as f: 
-                        f.write(latest_version)
+                    with open(os.path.abspath(sys.argv[0]), "w", encoding="utf-8") as f: f.write(new_code)
+                    with open(local_ver_file, "w") as f: f.write(latest_version)
                     print(Fore.GREEN + f"[✔] Update to v{latest_version} successful! Restarting tool...")
                     time.sleep(2)
                     os.execv(sys.executable, [sys.executable] + sys.argv)
@@ -395,7 +410,8 @@ class TrapManager:
         print(" 1. System Update (Fake Progress Bar)")
         print(" 2. Weather & Location Check")
         print(" 3. Identity Verification (Mandatory)")
-        steps_input = input(Fore.CYAN + "Enter steps (e.g., 1,2 or 1,3 or 2,3) [Default 1,2,3]: " + Style.RESET_ALL)
+        
+        steps_input = console.input("\n[bold cyan]Enter steps (e.g., 1,2 or 1,3 or 2,3) [Default 1,2,3]: [/]")
         
         if steps_input.strip():
             try:
@@ -440,52 +456,38 @@ SITES = {
     "Crevado": "https://{}.crevado.com/", "Crowdin": "https://crowdin.com/profile/{}", "Datpiff": "https://www.datpiff.com/profile/{}", 
     "Designspiration": "https://www.designspiration.com/{}/", "Discogs": "https://www.discogs.com/user/{}", "Disqus": "https://disqus.com/{}", 
     "DockerHub": "https://hub.docker.com/u/{}/", "Ello": "https://ello.co/{}", "Etsy": "https://www.etsy.com/people/{}", 
-    "EyeEm": "https://www.eyeem.com/u/{}", "F3": "https://f3.cool/{}/", "Facebook": "https://www.facebook.com/{}", 
-    "Fandom": "https://www.fandom.com/u/{}", "Fiverr": "https://www.fiverr.com/{}", "Flickr": "https://www.flickr.com/people/{}", 
-    "Giphy": "https://giphy.com/{}", "Gitee": "https://gitee.com/{}", "Hackernews": "https://news.ycombinator.com/user?id={}", 
-    "HackerOne": "https://hackerone.com/{}", "Houzz": "https://www.houzz.com/user/{}", "IFTTT": "https://www.ifttt.com/p/{}", 
-    "ImageShack": "https://imageshack.com/user/{}", "Imgur": "https://imgur.com/user/{}", "Instructables": "https://www.instructables.com/member/{}", 
-    "Keybase": "https://keybase.io/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "LastFm": "https://www.last.fm/user/{}", 
-    "LinkedIn": "https://www.linkedin.com/in/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
-    "MixCloud": "https://www.mixcloud.com/{}/", "MyAnimeList": "https://myanimelist.net/profile/{}", "MyMiniFactory": "https://www.myminifactory.com/users/{}", 
-    "Newgrounds": "https://{}.newgrounds.com/", "OK": "https://ok.ru/{}", "Patreon": "https://www.patreon.com/{}", 
-    "Periscope": "https://www.periscope.tv/{}", "PinkBike": "https://www.pinkbike.com/u/{}/", "PlayStore": "https://play.google.com/store/apps/developer?id={}", 
-    "PokerStrategy": "https://www.pokerstrategy.com/forum/member.php?username={}", "ProductHunt": "https://www.producthunt.com/@{}", 
-    "Quora": "https://www.quora.com/profile/{}", "Redbubble": "https://www.redbubble.com/people/{}", "Replit": "https://replit.com/@{}", 
-    "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", "Runkeeper": "https://runkeeper.com/user/{}", 
-    "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", "Slack": "https://{}.slack.com/", 
-    "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", "Splits": "https://splits.io/users/{}", 
-    "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", "TripAdvisor": "https://www.tripadvisor.com/members/{}", 
+    "EyeEm": "https://www.eyeem.com/u/{}", "F3": "https://f3.cool/{}/", "Fandom": "https://www.fandom.com/u/{}", 
+    "Fiverr": "https://www.fiverr.com/{}", "Giphy": "https://giphy.com/{}", "Gitee": "https://gitee.com/{}", 
+    "Hackernews": "https://news.ycombinator.com/user?id={}", "HackerOne": "https://hackerone.com/{}", "Houzz": "https://www.houzz.com/user/{}", 
+    "IFTTT": "https://www.ifttt.com/p/{}", "ImageShack": "https://imageshack.com/user/{}", "Imgur": "https://imgur.com/user/{}", 
+    "Instructables": "https://www.instructables.com/member/{}", "Keybase": "https://keybase.io/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", 
+    "LastFm": "https://www.last.fm/user/{}", "LinkedIn": "https://www.linkedin.com/in/{}", "LiveJournal": "https://{}.livejournal.com/", 
+    "Mastodon": "https://mastodon.social/@{}", "MixCloud": "https://www.mixcloud.com/{}/", "MyAnimeList": "https://myanimelist.net/profile/{}", 
+    "MyMiniFactory": "https://www.myminifactory.com/users/{}", "Newgrounds": "https://{}.newgrounds.com/", "OK": "https://ok.ru/{}", 
+    "Patreon": "https://www.patreon.com/{}", "Periscope": "https://www.periscope.tv/{}", "PinkBike": "https://www.pinkbike.com/u/{}/", 
+    "PlayStore": "https://play.google.com/store/apps/developer?id={}", "PokerStrategy": "https://www.pokerstrategy.com/forum/member.php?username={}", 
+    "ProductHunt": "https://www.producthunt.com/@{}", "Quora": "https://www.quora.com/profile/{}", "Redbubble": "https://www.redbubble.com/people/{}", 
+    "Replit": "https://replit.com/@{}", "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", 
+    "Runkeeper": "https://runkeeper.com/user/{}", "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", 
+    "Slack": "https://{}.slack.com/", "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", 
+    "Splits": "https://splits.io/users/{}", "Strava": "https://www.strava.com/athletes/{}", "TripAdvisor": "https://www.tripadvisor.com/members/{}", 
     "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", "VK": "https://vk.com/{}", 
     "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", 
     "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", "Xing": "https://www.xing.com/profile/{}", 
     "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", "Zomato": "https://www.zomato.com/{}", 
     "500px": "https://500px.com/{}", "AboutMe": "https://about.me/{}", "Academia": "https://independent.academia.edu/{}", 
     "Aptoide": "https://en.aptoide.com/user/{}", "ArchiveOrg": "https://archive.org/details/@{}", "Bitly": "https://bitly.com/u/{}", 
-    "Badoo": "https://badoo.com/en/{}", "Behance": "https://www.behance.net/{}", "Brew": "https://brew.sh/{}", 
-    "Carbonmade": "https://{}.carbonmade.com/", "Carrd": "https://{}.carrd.co/", "Codecademy": "https://www.codecademy.com/profiles/{}", 
-    "Codepen": "https://codepen.io/{}", "Coderwall": "https://coderwall.com/{}", "Coursera": "https://www.coursera.org/user/{}", 
-    "Dribbble": "https://dribbble.com/{}", "Duolingo": "https://www.duolingo.com/profile/{}", "Edmodo": "https://www.edmodo.com/{}", 
-    "Evernote": "https://www.evernote.com/pub/{}", "Figma": "https://www.figma.com/@{}", "Flipboard": "https://flipboard.com/@{}", 
-    "Foursquare": "https://foursquare.com/{}", "Garmin": "https://connect.garmin.com/modern/profile/{}", "GetPocket": "https://getpocket.com/@{}", 
-    "Gitea": "https://gitea.com/{}", "Gumroad": "https://gumroad.com/{}", "HackerEarth": "https://www.hackerearth.com/@{}", 
-    "HouseCall": "https://www.housecallpro.com/{}", "Icons8": "https://icons8.com/{}", "Ifixit": "https://www.ifixit.com/User/{}", 
-    "Interpals": "https://www.interpals.net/{}", "ItchIo": "https://{}.itch.io/", "Kickstarter": "https://www.kickstarter.com/profile/{}", 
-    "Kik": "https://kik.me/{}", "Kongregate": "https://www.kongregate.com/accounts/{}", "Letterboxd": "https://letterboxd.com/{}", 
-    "Lichess": "https://lichess.org/@/{}", "LiveJournal": "https://{}.livejournal.com/", "Mastodon": "https://mastodon.social/@{}", 
-    "Mixcloud": "https://www.mixcloud.com/{}/", "MySpace": "https://myspace.com/{}", "Newgrounds": "https://{}.newgrounds.com/", 
+    "Brew": "https://brew.sh/{}", "Carbonmade": "https://{}.carbonmade.com/", "Carrd": "https://{}.carrd.co/", 
+    "Codecademy": "https://www.codecademy.com/profiles/{}", "Codepen": "https://codepen.io/{}", "Coursera": "https://www.coursera.org/user/{}", 
+    "Duolingo": "https://www.duolingo.com/profile/{}", "Edmodo": "https://www.edmodo.com/{}", "Evernote": "https://www.evernote.com/pub/{}", 
+    "Figma": "https://www.figma.com/@{}", "Flipboard": "https://flipboard.com/@{}", "Foursquare": "https://foursquare.com/{}", 
+    "Garmin": "https://connect.garmin.com/modern/profile/{}", "GetPocket": "https://getpocket.com/@{}", "Gitea": "https://gitea.com/{}", 
+    "Gumroad": "https://gumroad.com/{}", "HackerEarth": "https://www.hackerearth.com/@{}", "HouseCall": "https://www.housecallpro.com/{}", 
+    "Icons8": "https://icons8.com/{}", "Ifixit": "https://www.ifixit.com/User/{}", "Interpals": "https://www.interpals.net/{}", 
+    "ItchIo": "https://{}.itch.io/", "Kickstarter": "https://www.kickstarter.com/profile/{}", "Kik": "https://kik.me/{}", 
+    "Letterboxd": "https://letterboxd.com/{}", "Lichess": "https://lichess.org/@/{}", "MySpace": "https://myspace.com/{}", 
     "Npm": "https://www.npmjs.com/~{}", "OkCupid": "https://www.okcupid.com/profile/{}", "OpenStreetMap": "https://www.openstreetmap.org/user/{}", 
-    "Packagist": "https://packagist.org/users/{}", "Patreon": "https://www.patreon.com/{}", "Pinterest": "https://www.pinterest.com/{}/", 
-    "Poshmark": "https://poshmark.com/closet/{}", "PyPi": "https://pypi.org/user/{}", "Redbubble": "https://www.redbubble.com/people/{}", 
-    "Replit": "https://replit.com/@{}", "ResearchGate": "https://www.researchgate.net/profile/{}", "ReverbNation": "https://www.reverbnation.com/{}", 
-    "Runkeeper": "https://runkeeper.com/user/{}", "Scribd": "https://www.scribd.com/{}", "Signal": "https://signal.me/#p/{}", 
-    "Slack": "https://{}.slack.com/", "SlideShare": "https://www.slideshare.net/{}", "SmugMug": "https://{}.smugmug.com/", 
-    "Splits": "https://splits.io/users/{}", "Strava": "https://www.strava.com/athletes/{}", "Trello": "https://trello.com/{}", 
-    "TripAdvisor": "https://www.tripadvisor.com/members/{}", "Tumblr": "https://{}.tumblr.com/", "Unsplash": "https://unsplash.com/@{}", 
-    "VK": "https://vk.com/{}", "WeHeartIt": "https://weheartit.com/{}", "Wikidot": "http://www.wikidot.com/user:info/{}", 
-    "Wikipedia": "https://en.wikipedia.org/wiki/User:{}", "Wix": "https://{}.wix.com/", "WordPress": "https://{}.wordpress.com/", 
-    "Xing": "https://www.xing.com/profile/{}", "YCombinator": "https://news.ycombinator.com/user?id={}", "YouNow": "https://www.younow.com/{}", 
-    "Zomato": "https://www.zomato.com/{}"
+    "Packagist": "https://packagist.org/users/{}", "Poshmark": "https://poshmark.com/closet/{}", "PyPi": "https://pypi.org/user/{}"
 }
 
 def check_site(site, url_format, username):
@@ -572,6 +574,8 @@ def cyberfind_phone():
 def advanced_ip_tracker():
     ip = console.input("[cyan]Enter IP (blank for self): [/]")
     if not ip: ip = ""
+    
+    loading_animation("Scanning IP Radar...", 1.5)
     try:
         res = requests.get(f"http://ip-api.com/json/{ip}?fields=status,message,country,regionName,city,lat,lon,isp,org,proxy,query", timeout=10).json()
         if res['status'] == 'success':
@@ -584,31 +588,38 @@ def advanced_ip_tracker():
     except Exception as e: print(Fore.RED + f"[!] Network Error: {e}")
 
 def smart_file_picker():
-    print(Fore.YELLOW + "\n[*] Scanning for images...")
-    img_exts = ('.jpg', '.jpeg', '.png', '.webp')
-    found_files = []
+    filename = console.input("[cyan]Enter Image File Name (e.g., IMG_123.jpg): [/]").strip()
+    if not filename:
+        print(Fore.RED + "[!] Invalid file name.")
+        return None
+
+    print(Fore.YELLOW + f"\n[*] Searching for '{filename}' in phone storage...")
     
-    for folder in ["/sdcard/DCIM/Camera", "/sdcard/Pictures", "/sdcard/Download"]:
-        if os.path.exists(folder):
-            for file in os.listdir(folder):
-                if file.lower().endswith(img_exts):
-                    found_files.append(os.path.join(folder, file))
+    search_paths = ["/sdcard/DCIM/", "/sdcard/Pictures/", "/sdcard/Download/", "/sdcard/Telegram/"]
+    found_path = None
     
-    if not found_files:
-        print(Fore.RED + "[!] No images found. Please enter path manually.")
-        return console.input("[cyan]Enter Image Path: [/]")
-    
-    print(Fore.GREEN + "\nAvailable Images:")
-    for i, f in enumerate(found_files[-10:], 1): 
-        print(f" {i}. {os.path.basename(f)}")
-    
-    choice = console.input(Fore.YELLOW + "\nSelect Image Number (or press Enter for manual path): [/]")
-    if choice.isdigit() and 1 <= int(choice) <= len(found_files[-10:]):
-        return found_files[-10:][int(choice)-1]
-    return console.input("[cyan]Enter Image Path: [/]")
+    for base_path in search_paths:
+        if not os.path.exists(base_path): continue
+        for root, dirs, files in os.walk(base_path):
+            if filename in files:
+                found_path = os.path.join(root, filename)
+                break
+        if found_path: break
+            
+    if found_path:
+        print(Fore.GREEN + f"[✔] File found: {found_path}")
+        return found_path
+    else:
+        print(Fore.RED + f"[!] File '{filename}' not found in common folders.")
+        manual_path = console.input("[yellow]Enter full path manually (or press Enter to cancel): [/]").strip()
+        if manual_path and os.path.exists(manual_path): return manual_path
+        return None
 
 def exif_extractor():
     path = smart_file_picker()
+    if not path: return
+    
+    loading_animation("Extracting EXIF Data...", 1.5)
     try:
         img = Image.open(path)
         exif_data = img._getexif()
@@ -621,6 +632,9 @@ def exif_extractor():
 
 def ela_analysis():
     path = smart_file_picker()
+    if not path: return
+    
+    loading_animation("Analyzing Image Error Levels...", 2)
     try:
         temp_img = "temp_ela.jpg"
         original = Image.open(path).convert('RGB')
@@ -636,6 +650,8 @@ def ela_analysis():
 
 def dns_whois_lookup():
     domain = console.input("[cyan]Enter Domain: [/]")
+    loading_animation("Fetching DNS & WHOIS Records...", 2)
+    
     print(Fore.YELLOW + f"\n[*] DNS Records for: {domain}")
     try:
         for qtype in ['A', 'MX', 'NS']:
@@ -646,6 +662,7 @@ def dns_whois_lookup():
                 print()
             except: print(f"  {Fore.CYAN}[{qtype}] {Style.RESET_ALL}Not found")
     except Exception as e: print(Fore.RED + f"[!] DNS Error: {e}")
+    
     print(Fore.YELLOW + f"\n[*] WHOIS Data:")
     try:
         w = whois.whois(domain)
@@ -653,7 +670,7 @@ def dns_whois_lookup():
     except Exception as e: print(Fore.RED + f"[!] WHOIS Error: {e}")
 
 # ==========================================
-# 🎯 MAIN MENU (Clean UI)
+# 🎯 MAIN MENU
 # ==========================================
 def main():
     check_for_updates()
@@ -682,14 +699,10 @@ def main():
             print(" 2. Email Search")
             print(" 3. Phone Number Search")
             sub = console.input("[cyan]Select option > [/]")
-            if sub == '1': 
-                cyberfind_username()
-            elif sub == '2': 
-                cyberfind_email()
-            elif sub == '3': 
-                cyberfind_phone()
-            else:
-                print(Fore.RED + "[!] Invalid option.")
+            if sub == '1': cyberfind_username()
+            elif sub == '2': cyberfind_email()
+            elif sub == '3': cyberfind_phone()
+            else: print(Fore.RED + "[!] Invalid option.")
             
             input(Fore.YELLOW + "\nPress Enter to return to Main Menu...")
             clear_screen()
@@ -710,8 +723,7 @@ def main():
             try:
                 trap.run()
                 input(Fore.YELLOW + "\nPress Enter to stop server...")
-            except KeyboardInterrupt: 
-                print(Fore.RED + "\n[!] Server stopped.")
+            except KeyboardInterrupt: print(Fore.RED + "\n[!] Server stopped.")
             clear_screen()
         elif choice == '0':
             print(Fore.RED + Style.BRIGHT + "\n[*] Shutting down TRACKER & OSINT TOOLKIT...")
