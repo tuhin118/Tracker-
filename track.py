@@ -11,6 +11,8 @@ import socketserver
 import urllib3
 import dns.resolver
 import concurrent.futures
+import hashlib
+from urllib.parse import urlparse
 from http.server import BaseHTTPRequestHandler
 
 from PIL import Image, ImageChops, ImageEnhance
@@ -47,9 +49,9 @@ RAW_URL = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/{GITHU
 SELECTED_STEPS = [1, 2, 3] 
 
 # ==========================================
-# 🎬 Premium UI & Animations
+# 🎬 UI & Animation
 # ==========================================
-def typewriter(text, delay=0.03, color=Fore.CYAN):
+def typewriter(text, delay=0.02, color=Fore.CYAN):
     for char in text:
         sys.stdout.write(color + char)
         sys.stdout.flush()
@@ -70,12 +72,11 @@ def show_intro():
     ]
     for log in fake_logs:
         typewriter(log, 0.02, Fore.GREEN)
-        time.sleep(0.2)
+        time.sleep(0.1)
     
-    time.sleep(0.5)
+    time.sleep(0.3)
     clear_screen()
     
-    # Hacker Style ASCII Art
     ascii_art1 = pyfiglet.figlet_format("TRACKER", font="cyberlarge")
     print(Fore.CYAN + ascii_art1)
     
@@ -526,31 +527,63 @@ def cyberfind_username():
         print(Fore.RED + "[-] No profiles found.")
 
 def cyberfind_email():
-    email = console.input("[cyan]Enter Email: [/]")
+    email = console.input("[cyan]Enter Email: [/]").strip()
+    if not email or "@" not in email:
+        print(Fore.RED + "[!] Invalid email format.")
+        return
+
+    loading_animation("Scanning Web Mentions & Breaches...", 2)
     print(Fore.YELLOW + f"\n[*] Checking Email: {email}")
-    domain = email.split('@')[-1]
     
-    table = Table(title=f"📧 Email Info: {email}", style="cyan", box=box.ROUNDED)
+    found_domains = set()
+    
+    # 1. DuckDuckGo Auto-Search (Web Mentions)
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+        search_url = f"https://html.duckduckgo.com/html/?q=%22{email}%22"
+        res = requests.get(search_url, headers=headers, timeout=10)
+        
+        if res.status_code == 200:
+            links = re.findall(r'uddg=([^&]+)', res.text)
+            for link in links:
+                try:
+                    decoded_link = requests.utils.unquote(link)
+                    domain = urlparse(decoded_link).netloc
+                    if domain and "duckduckgo" not in domain:
+                        found_domains.add(domain)
+                except: pass
+    except Exception as e:
+        print(Fore.RED + f"[!] Search Engine Error: {e}")
+
+    # 2. Result Table তৈরি করা
+    table = Table(title=f"📧 Email OSINT: {email}", style="cyan", box=box.ROUNDED)
     table.add_column("Check", style="magenta")
     table.add_column("Result", style="green")
-    
-    table.add_row("Provider", domain)
-    
+
+    # Gravatar Check
     import hashlib
     email_hash = hashlib.md5(email.lower().encode()).hexdigest()
     grav_url = f"https://www.gravatar.com/avatar/{email_hash}?d=404"
     try:
         if requests.get(grav_url, timeout=5).status_code == 200:
-            table.add_row("Gravatar", f"[bold green]Found[/]\n{grav_url}")
+            table.add_row("Gravatar Profile", f"[bold green]Found[/]\n{grav_url}")
         else: 
-            table.add_row("Gravatar", "[red]Not Found[/]")
+            table.add_row("Gravatar Profile", "[red]Not Found[/]")
     except: 
-        table.add_row("Gravatar", "[yellow]Error[/]")
+        table.add_row("Gravatar Profile", "[yellow]Error[/]")
 
+    # Web Mentions Result
+    if found_domains:
+        domains_str = ", ".join(list(found_domains)[:8]) 
+        table.add_row("Public Mentions", f"[bold green]Found on {len(found_domains)} sites[/]\n{domains_str}")
+    else:
+        table.add_row("Public Mentions", "[red]No public mentions found[/]")
+
+    # Manual Check Links
     google_link = f"https://www.google.com/search?q=%22{email}%22"
     hibp_link = f"https://haveibeenpwned.com/account/{email}"
     
-    table.add_row("Google Search", f"[link={google_link}]Click to Search[/link]")
+    table.add_row("Manual Google", f"[link={google_link}]Search Google[/link]")
     table.add_row("Breach Check", f"[link={hibp_link}]Check Data Breach[/link]")
     
     console.print(table)
@@ -642,7 +675,12 @@ def ela_analysis():
         ela_image = ImageChops.difference(original, Image.open(temp_img))
         max_diff = max([ex[1] for ex in ela_image.getextrema()]) or 1
         ela_image = ImageEnhance.Brightness(ela_image).enhance(255.0 / max_diff)
-        output_path = "ELA_Result.jpg"
+        
+        # ডাউনলোড ফোল্ডারে সেভ করা হলো যাতে গ্যালারিতে সহজে পাওয়া যায়
+        output_path = "/sdcard/Download/ELA_Result.jpg"
+        if not os.path.exists("/sdcard/Download/"):
+            output_path = "ELA_Result.jpg"
+            
         ela_image.save(output_path)
         os.remove(temp_img)
         print(Fore.GREEN + f"[✔] ELA Complete! Saved to: {output_path}")
